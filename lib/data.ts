@@ -7,12 +7,13 @@ import {
 } from "@/lib/content";
 import { IEEE_ICITRI_URL } from "@/lib/profile";
 import { mergeProjects } from "@/lib/projects";
-import { supabase } from "@/lib/supabase";
+import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 
 /** Revalidation window (seconds) for ISR pages; admin edits revalidate instantly. */
 export const REVALIDATE_SECONDS = 300;
 
 export const getPortfolioItems = cache(async (): Promise<PortfolioItem[]> => {
+  if (!isSupabaseConfigured) return [];
   try {
     const { data, error } = await supabase
       .from("portofolio")
@@ -27,6 +28,7 @@ export const getPortfolioItems = cache(async (): Promise<PortfolioItem[]> => {
 });
 
 export const getJournals = cache(async (): Promise<JournalItem[]> => {
+  if (!isSupabaseConfigured) return [];
   try {
     const { data, error } = await supabase
       .from("jurnal")
@@ -62,6 +64,7 @@ export const getCertificates = cache(async () => {
 });
 
 export const getPortfolioItem = cache(async (id: string) => {
+  if (!isSupabaseConfigured) return null;
   if (!/^\d+$/.test(id) && !/^[0-9a-f-]{36}$/i.test(id)) return null;
   try {
     const { data } = await supabase.from("portofolio").select("*").eq("id", id).maybeSingle();
@@ -72,6 +75,7 @@ export const getPortfolioItem = cache(async (id: string) => {
 });
 
 export const getJournal = cache(async (id: string) => {
+  if (!isSupabaseConfigured) return null;
   if (!/^\d+$/.test(id) && !/^[0-9a-f-]{36}$/i.test(id)) return null;
   try {
     const { data } = await supabase.from("jurnal").select("*").eq("id", id).maybeSingle();

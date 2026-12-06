@@ -27,7 +27,7 @@ export default function ProjectCover({
           fill
           priority={priority}
           sizes={sizes}
-          className="object-cover transition duration-700 group-hover:scale-[1.04]"
+          className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
       </div>

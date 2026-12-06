@@ -91,15 +91,15 @@ export default function CertificateGallery({ items }: { items: PortfolioItem[] }
                   {pdf && item.gambar_url ? (
                     <PdfThumbnail url={item.gambar_url} title={item.judul} />
                   ) : item.gambar_url ? (
-                    <img src={item.gambar_url} alt={item.judul} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+                    <img src={item.gambar_url} alt={item.judul} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                   ) : (
                     <div className="grid h-full place-items-center font-mono text-[10px] text-zinc-700">NO PREVIEW</div>
                   )}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
-                  <span className="absolute left-3 top-3 rounded-full border border-white/15 bg-black/45 px-3 py-1.5 font-mono text-[8px] uppercase tracking-[0.15em] text-white backdrop-blur">
+                  <span className="absolute left-3 top-3 rounded-full border border-white/15 bg-black/70 px-3 py-1.5 font-mono text-[8px] uppercase tracking-[0.15em] text-white">
                     {meta.year || `CERT ${String(index + 1).padStart(2, "0")}`}
                   </span>
-                  <span className="absolute bottom-3 right-3 grid h-10 w-10 place-items-center rounded-full bg-lime-300 text-[#202127] opacity-0 transition-all group-hover:opacity-100">
+                  <span className="absolute bottom-3 right-3 grid h-10 w-10 place-items-center rounded-full bg-lime-300 text-[#202127] opacity-0 transition-opacity duration-200 group-hover:opacity-100">
                     +
                   </span>
                 </div>

@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -8,13 +9,25 @@ import type {
 
 type PreviewStatus = "idle" | "loading" | "ready" | "error";
 
+const thumbnailCache = new Map<string, string>();
+let renderQueue: Promise<void> = Promise.resolve();
+
+function enqueueTask<T>(work: () => Promise<T>): Promise<T> {
+  const next = renderQueue.then(work, work);
+  renderQueue = next.then(
+    () => undefined,
+    () => undefined,
+  );
+  return next;
+}
+
 function PreviewPlaceholder({ failed }: { failed: boolean }) {
   return (
     <div className="accent-radial absolute inset-0 grid place-items-center">
       <div className="text-center">
         <svg
           className={`mx-auto h-12 w-12 ${
-            failed ? "text-zinc-600" : "animate-pulse text-lime-300/75"
+            failed ? "text-zinc-600" : "text-lime-300/75"
           }`}
           viewBox="0 0 24 24"
           fill="none"
@@ -41,11 +54,20 @@ export default function PdfThumbnail({
   title: string;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [shouldLoad, setShouldLoad] = useState(false);
-  const [status, setStatus] = useState<PreviewStatus>("idle");
+  const cachedInitial = thumbnailCache.get(url) ?? null;
+  const [dataUrl, setDataUrl] = useState<string | null>(cachedInitial);
+  const [shouldLoad, setShouldLoad] = useState(Boolean(cachedInitial));
+  const [status, setStatus] = useState<PreviewStatus>(
+    cachedInitial ? "ready" : "idle",
+  );
 
   useEffect(() => {
+    if (thumbnailCache.has(url)) {
+      setDataUrl(thumbnailCache.get(url) ?? null);
+      setStatus("ready");
+      return;
+    }
+
     const container = containerRef.current;
     if (!container) return;
 
@@ -60,22 +82,32 @@ export default function PdfThumbnail({
         setShouldLoad(true);
         observer.disconnect();
       },
-      { rootMargin: "320px" },
+      { rootMargin: "240px" },
     );
 
     observer.observe(container);
     return () => observer.disconnect();
-  }, []);
+  }, [url]);
 
   useEffect(() => {
-    if (!shouldLoad) return;
+    if (!shouldLoad || thumbnailCache.has(url)) return;
 
     let cancelled = false;
     let loadingTask: PDFDocumentLoadingTask | null = null;
     let renderTask: RenderTask | null = null;
 
-    const renderFirstPage = async () => {
-      setStatus("loading");
+    setStatus("loading");
+
+    void enqueueTask(async () => {
+      if (cancelled) return;
+      const existing = thumbnailCache.get(url);
+      if (existing) {
+        if (!cancelled) {
+          setDataUrl(existing);
+          setStatus("ready");
+        }
+        return;
+      }
 
       try {
         const pdfjs = await import("pdfjs-dist");
@@ -86,25 +118,25 @@ export default function PdfThumbnail({
           import.meta.url,
         ).toString();
         loadingTask = pdfjs.getDocument({ url });
-        const document = await loadingTask.promise;
-        const page = await document.getPage(1);
+        const pdfDoc = await loadingTask.promise;
+        const page = await pdfDoc.getPage(1);
         if (cancelled) return;
 
         const container = containerRef.current;
-        const canvas = canvasRef.current;
-        if (!container || !canvas) return;
+        const width = Math.max(container?.clientWidth ?? 320, 320);
+        const height = Math.max(container?.clientHeight ?? 240, 240);
 
         const baseViewport = page.getViewport({ scale: 1 });
-        const bounds = container.getBoundingClientRect();
-        const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+        const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
         const coverScale = Math.max(
-          Math.max(bounds.width, 320) / baseViewport.width,
-          Math.max(bounds.height, 240) / baseViewport.height,
+          width / baseViewport.width,
+          height / baseViewport.height,
         );
         const viewport = page.getViewport({
           scale: coverScale * pixelRatio,
         });
 
+        const canvas = document.createElement("canvas");
         canvas.width = Math.ceil(viewport.width);
         canvas.height = Math.ceil(viewport.height);
 
@@ -115,17 +147,27 @@ export default function PdfThumbnail({
         });
         await renderTask.promise;
 
-        if (!cancelled) setStatus("ready");
+        if (!cancelled) {
+          const rendered = canvas.toDataURL("image/jpeg", 0.84);
+          thumbnailCache.set(url, rendered);
+          setDataUrl(rendered);
+          setStatus("ready");
+        }
+        canvas.width = 0;
+        canvas.height = 0;
       } catch (error) {
-        if (cancelled || (error instanceof Error && error.name === "RenderingCancelledException")) {
+        if (
+          cancelled ||
+          (error instanceof Error && error.name === "RenderingCancelledException")
+        ) {
           return;
         }
         console.error(`Unable to generate a PDF thumbnail for "${title}".`, error);
-        setStatus("error");
+        if (!cancelled) setStatus("error");
+      } finally {
+        void loadingTask?.destroy();
       }
-    };
-
-    void renderFirstPage();
+    });
 
     return () => {
       cancelled = true;
@@ -139,14 +181,14 @@ export default function PdfThumbnail({
       {status !== "ready" && (
         <PreviewPlaceholder failed={status === "error"} />
       )}
-      <canvas
-        ref={canvasRef}
-        role="img"
-        aria-label={`First page of ${title}`}
-        className={`h-full w-full object-cover transition duration-700 group-hover:scale-105 ${
-          status === "ready" ? "opacity-100" : "opacity-0"
-        }`}
-      />
+      {dataUrl && (
+        <img
+          src={dataUrl}
+          alt={`First page of ${title}`}
+          decoding="async"
+          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+        />
+      )}
     </div>
   );
 }

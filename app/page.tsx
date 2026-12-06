@@ -118,8 +118,8 @@ export default async function Home() {
           </div>
 
           <div className="relative mx-auto w-full max-w-md lg:max-w-none">
-            <div className="absolute -inset-10 rounded-full bg-lime-300/[0.07] blur-3xl" />
-            <div className="glass-card portrait-frame float-slow relative mx-auto aspect-[4/5] max-w-[420px] overflow-hidden p-3">
+            <div className="hero-portrait-glow pointer-events-none absolute -inset-12 rounded-full" aria-hidden="true" />
+            <div className="glass-card portrait-frame relative mx-auto aspect-[4/5] max-w-[420px] overflow-hidden p-3">
               <div className="dark-media portrait-media relative h-full overflow-hidden bg-[#10171c]">
                 <Image
                   src={profile.photo}
@@ -127,7 +127,7 @@ export default async function Home() {
                   fill
                   priority
                   sizes="(max-width: 1024px) 420px, 38vw"
-                  className="object-cover object-top transition duration-700 hover:scale-[1.03]"
+                  className="object-cover object-top transition-transform duration-500 hover:scale-[1.03]"
                 />
                 <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_36%,transparent_52%,rgba(18,16,14,0.16)_100%)]" />
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0d0d0e] via-[#0d0d0e]/50 to-transparent" />
@@ -140,7 +140,7 @@ export default async function Home() {
               </div>
             </div>
 
-            <div className="glass-card floating-chip absolute -left-2 top-[14%] px-4 py-3 shadow-2xl sm:-left-10">
+            <div className="glass-card floating-chip float-slow absolute -left-2 top-[14%] px-4 py-3 shadow-xl sm:-left-10">
               <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-zinc-400">Status</p>
               <p className="mt-1 flex items-center gap-2 text-xs font-bold text-white">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />

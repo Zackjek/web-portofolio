@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import ThemeToggle from "@/components/ThemeToggle";
 import { contact, mailto } from "@/lib/profile";
 
@@ -16,8 +16,8 @@ const links = [
 
 export default function Navbar() {
   const pathname = usePathname();
+  const headerRef = useRef<HTMLElement>(null);
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const [lastPathname, setLastPathname] = useState(pathname);
 
   if (pathname !== lastPathname) {
@@ -35,17 +35,41 @@ export default function Navbar() {
   }, [open]);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 16);
-    onScroll();
+    const header = headerRef.current;
+    if (!header) return;
+
+    let wasScrolled: boolean | null = null;
+    let ticking = false;
+    let frame = 0;
+
+    const update = () => {
+      ticking = false;
+      const isScrolled = window.scrollY > 16;
+      if (isScrolled !== wasScrolled) {
+        wasScrolled = isScrolled;
+        header.dataset.scrolled = isScrolled ? "true" : "false";
+      }
+    };
+
+    update();
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      frame = window.requestAnimationFrame(update);
+    };
+
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
   return (
-    <header className={`site-header no-print fixed inset-x-0 top-0 z-50 transition-all duration-300 ${scrolled ? "site-header-scrolled border-b border-white/[0.08] backdrop-blur-2xl" : "bg-transparent"}`}>
+    <header ref={headerRef} data-scrolled="false" className="site-header no-print fixed inset-x-0 top-0 z-50">
       <nav className="page-shell flex h-20 items-center justify-between" aria-label="Main navigation">
         <Link href="/" className="group inline-flex items-center gap-3" aria-label="Back to home">
-          <span className="brand-mark grid h-10 w-10 place-items-center rounded-full border border-white/15 font-mono text-xs font-black transition-all group-hover:rotate-6 group-hover:border-lime-300/50">
+          <span className="brand-mark grid h-10 w-10 place-items-center rounded-full border border-white/15 font-mono text-xs font-black transition-transform duration-200 group-hover:rotate-6 group-hover:border-lime-300/50">
             ZM
           </span>
           <span className="hidden leading-tight sm:block">
@@ -96,8 +120,8 @@ export default function Navbar() {
 
         <div
           id="mobile-menu"
-          className={`absolute left-4 right-4 top-[4.75rem] overflow-hidden rounded-2xl border border-white/10 bg-[#0a1015]/95 shadow-2xl backdrop-blur-2xl transition-all duration-300 md:hidden ${
-            open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-3 opacity-0"
+          className={`absolute left-4 right-4 top-[4.75rem] overflow-hidden rounded-2xl border border-white/10 bg-[#0a1015]/95 shadow-2xl backdrop-blur-md transition-[opacity,transform,visibility] duration-200 md:hidden ${
+            open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-3 opacity-0 pointer-events-none"
           }`}
         >
           <div className="p-2">
