@@ -38,7 +38,7 @@ export default async function CertificatePage() {
             <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-zinc-600">Verified archive</span>
             <span className="flex items-center gap-2 text-xs font-bold text-lime-300">
               <span className="h-1.5 w-1.5 rounded-full bg-lime-300 pulse-dot" />
-              {certificates.length + recognitions.filter((item) => !item.href?.startsWith("/certificates/")).length} items
+              {certificates.length + recognitions.filter((item) => item.type !== "Conference").length} items
             </span>
           </div>
           <p className="mt-5 text-sm leading-7 text-zinc-500">

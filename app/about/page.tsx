@@ -152,10 +152,19 @@ export default function AboutPage() {
                 <h3 className="mt-2 text-lg font-bold tracking-tight text-white">{item.title}</h3>
                 <p className="mt-1 text-sm font-semibold text-zinc-400">{item.org}</p>
                 <p className="mt-3 max-w-2xl text-sm leading-7 text-zinc-500">{item.description}</p>
-                {item.href && (
-                  <a href={item.href} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-zinc-400 transition-colors hover:text-lime-300">
-                    {item.href.startsWith("/certificates/") ? "View certificate" : "Source"} <ArrowIcon diagonal className="h-3.5 w-3.5" />
-                  </a>
+                {(item.href || item.secondaryHref) && (
+                  <div className="mt-3 flex flex-wrap items-center gap-4">
+                    {item.href && (
+                      <a href={item.href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-xs font-bold text-zinc-400 transition-colors hover:text-lime-300">
+                        {item.hrefLabel ?? (item.href.startsWith("/certificates/") ? "View certificate" : "Source")} <ArrowIcon diagonal className="h-3.5 w-3.5" />
+                      </a>
+                    )}
+                    {item.secondaryHref && (
+                      <a href={item.secondaryHref} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-xs font-bold text-zinc-400 transition-colors hover:text-lime-300">
+                        {item.secondaryLabel ?? "View certificate"} <ArrowIcon diagonal className="h-3.5 w-3.5" />
+                      </a>
+                    )}
+                  </div>
                 )}
               </li>
             ))}

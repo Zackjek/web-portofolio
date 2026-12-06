@@ -28,9 +28,28 @@ export const profile = {
   about: [
     "I'm an Informatics undergraduate at Telkom University Purwokerto who enjoys turning messy, real-world workflows into simple software. My favourite projects start with a concrete problem — a small business drowning in WhatsApp orders, students who need a calm place to check in on their stress, or a networking concept that only clicks once you build it from raw sockets.",
     "Most of my recent work is full-stack web development: Next.js and React on the front end, Supabase/PostgreSQL with row-level security on the back end, and a strong habit of shipping to production on Vercel or Netlify. Coursework keeps my fundamentals sharp — algorithms in Go, data structures in C++, and networking in Python.",
-    "Outside of code I lead a work programme in the university-level Student Executive Board (BEM), contribute to lecturer-led community-service and research teams that build educational multimedia for public health, and presented as a speaker at ICITRI 2026, an international IT research conference.",
+    "Outside of code I lead a work programme in the university-level Student Executive Board (BEM), contribute to lecturer-led community-service and research teams, and co-authored & presented an IEEE-published computer-vision paper at ICITRI 2026.",
   ],
 } as const;
+
+export const IEEE_ICITRI_URL =
+  "https://ieeexplore.ieee.org/search/searchresult.jsp?newsearch=true&queryText=Particle%20Swarm%20Optimization-Based%20Hyperparameter%20Fine-Tuning%20of%20Pretrained%20U-Net%20for%20Strawberry%20Leaf%20Scorch%20Lesion%20Segmentation";
+
+export const publications = [
+  {
+    title:
+      "Particle Swarm Optimization-Based Hyperparameter Fine-Tuning of Pretrained U-Net for Strawberry Leaf Scorch Lesion Segmentation",
+    authorsBefore: "Y. S. R. Nur, D. Aldo, M. R. Firmansyah, H. T. A. An-Naayif, ",
+    authorSelf: "M. Z. Mubarok",
+    authorsAfter: ", and M. N. Al Faiz",
+    venue:
+      "2026 International Conference on Information Technology Research and Innovation (ICITRI), IEEE",
+    date: "Sep 2026",
+    note: "Presented in Room 4 — Image Processing & Computer Vision (10 Sep 2026 · Paper ID 1571304808)",
+    href: IEEE_ICITRI_URL,
+    certificateHref: "/certificates/icitri-2026-presenter.jpg",
+  },
+] as const;
 
 export const contact = {
   email: "zakymubarok563@gmail.com",
@@ -75,6 +94,9 @@ export type TimelineItem = {
   description: string;
   kind: "work" | "research" | "community" | "organization" | "education";
   href?: string;
+  hrefLabel?: string;
+  secondaryHref?: string;
+  secondaryLabel?: string;
 };
 
 export const timeline: TimelineItem[] = [
@@ -89,12 +111,15 @@ export const timeline: TimelineItem[] = [
   },
   {
     period: "Sep 2026",
-    title: "Presenter — ICITRI 2026",
-    org: "International Conference on Information Technology Research and Innovation · Universitas Nusa Mandiri",
+    title: "Presenter & co-author — IEEE ICITRI 2026",
+    org: "IEEE Xplore · International Conference on Information Technology Research and Innovation · Universitas Nusa Mandiri",
     description:
-      "Presented research at an international IT conference sponsored by IEEE Indonesia Section, held on 10–11 September 2026.",
+      "Co-authored and presented our IEEE-published paper, “Particle Swarm Optimization-Based Hyperparameter Fine-Tuning of Pretrained U-Net for Strawberry Leaf Scorch Lesion Segmentation,” in Room 4 — Image Processing & Computer Vision (10 September 2026, Paper ID 1571304808).",
     kind: "research",
-    href: "/certificates/icitri-2026-presenter.jpg",
+    href: IEEE_ICITRI_URL,
+    hrefLabel: "IEEE Xplore",
+    secondaryHref: "/certificates/icitri-2026-presenter.jpg",
+    secondaryLabel: "Presenter certificate",
   },
   {
     period: "Sep — Oct 2026",
@@ -139,17 +164,21 @@ export type Achievement = {
   date: string;
   description: string;
   href?: string;
+  secondaryHref?: string;
+  secondaryLabel?: string;
   type: "Conference" | "Copyright" | "Community" | "Certification";
 };
 
 export const achievements: Achievement[] = [
   {
-    title: "Presenter — ICITRI 2026 international conference",
-    issuer: "Universitas Nusa Mandiri · sponsored by IEEE Indonesia Section",
+    title: "IEEE Xplore paper & presenter — ICITRI 2026",
+    issuer: "IEEE · Universitas Nusa Mandiri & IEEE Indonesia Section",
     date: "Sep 2026",
     description:
-      "Presented at the 2026 International Conference on Information Technology Research and Innovation (10–11 September 2026). Certificate of appreciation no. 001/7.03/UNM/IX/2026.",
-    href: "/certificates/icitri-2026-presenter.jpg",
+      "Co-authored and presented “Particle Swarm Optimization-Based Hyperparameter Fine-Tuning of Pretrained U-Net for Strawberry Leaf Scorch Lesion Segmentation” (Image Processing & Computer Vision track, Paper ID 1571304808).",
+    href: IEEE_ICITRI_URL,
+    secondaryHref: "/certificates/icitri-2026-presenter.jpg",
+    secondaryLabel: "Presenter certificate",
     type: "Conference",
   },
   {

@@ -9,6 +9,7 @@ import {
   education,
   languages,
   profile,
+  publications,
   SITE_URL,
   skillGroups,
   timeline,
@@ -107,10 +108,9 @@ export default function CvPage() {
         <p className={`mt-7 text-[14px] leading-7 ${soft}`}>
           Informatics undergraduate at Telkom University Purwokerto who builds full-stack web
           applications with Next.js, TypeScript, and Supabase/PostgreSQL. Experienced in shipping
-          production apps with row-level security, automated tests, and CI, and in contributing to
-          lecturer-led research and community-service teams, including presenting at ICITRI 2026, an
-          IEEE-sponsored international conference. Seeking an internship in web or
-          software engineering.
+          production apps with row-level security, automated tests, and CI, and in co-authoring &amp;
+          presenting IEEE-published computer-vision research at ICITRI 2026. Seeking an internship in
+          web or software engineering.
         </p>
 
         <div className="mt-8 grid gap-7">
@@ -125,6 +125,29 @@ export default function CvPage() {
                 <p className={`mt-1 text-[13px] leading-6 ${soft}`}>{item.detail}</p>
               </div>
             ))}
+          </Section>
+
+          <Section title="Publications">
+            <div className="grid gap-4">
+              {publications.map((pub) => (
+                <div key={pub.title} className="break-inside-avoid">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <h3 className="text-[14px] font-bold leading-snug">
+                      <a href={pub.href} target="_blank" rel="noreferrer" className="hover:underline">
+                        “{pub.title}”
+                      </a>
+                    </h3>
+                    <span className={`font-mono text-[12px] ${faint}`}>{pub.date}</span>
+                  </div>
+                  <p className={`mt-1 text-[13px] leading-6 ${soft}`}>
+                    {pub.authorsBefore}
+                    <strong className={ink}>{pub.authorSelf}</strong>
+                    {pub.authorsAfter}. <em>{pub.venue}</em>.
+                  </p>
+                  <p className={`mt-0.5 text-[12px] font-medium ${faint}`}>{pub.note}</p>
+                </div>
+              ))}
+            </div>
           </Section>
 
           <Section title="Experience">

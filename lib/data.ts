@@ -5,6 +5,7 @@ import {
   type JournalItem,
   type PortfolioItem,
 } from "@/lib/content";
+import { IEEE_ICITRI_URL } from "@/lib/profile";
 import { mergeProjects } from "@/lib/projects";
 import { supabase } from "@/lib/supabase";
 
@@ -44,13 +45,13 @@ export const getProjects = cache(async () => mergeProjects(await getPortfolioIte
 const staticCertificates: PortfolioItem[] = [
   {
     id: "icitri-2026-presenter",
-    judul: "Presenter — ICITRI 2026 International Conference",
+    judul: "Presenter — IEEE ICITRI 2026 International Conference",
     deskripsi:
-      "Certificate of Appreciation (No. 001/7.03/UNM/IX/2026) as Presenter at the 2026 International Conference on Information Technology Research and Innovation (ICITRI), held on 10–11 September 2026 by Universitas Nusa Mandiri and sponsored by IEEE Indonesia Section.",
-    teknologi: "SERTIFIKAT, Universitas Nusa Mandiri · IEEE, Konferensi, 2026",
-    link_proyek: "https://icitri.nusamandiri.ac.id/",
+      "Certificate of Appreciation (No. 001/7.03/UNM/IX/2026) as Presenter of “Particle Swarm Optimization-Based Hyperparameter Fine-Tuning of Pretrained U-Net for Strawberry Leaf Scorch Lesion Segmentation” (Paper ID 1571304808, Room 4 — Image Processing & Computer Vision, 10 Sep 2026), published on IEEE Xplore.",
+    teknologi: "SERTIFIKAT, IEEE · Universitas Nusa Mandiri, Konferensi, 2026",
+    link_proyek: IEEE_ICITRI_URL,
     gambar_url: "/certificates/icitri-2026-presenter.jpg",
-    created_at: "2026-09-11T00:00:00.000Z",
+    created_at: "2026-09-10T00:00:00.000Z",
   },
 ];
 
