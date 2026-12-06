@@ -1,143 +1,163 @@
-/* eslint-disable @next/next/no-img-element */
 import Image from "next/image";
 import Link from "next/link";
-import { supabase } from "@/lib/supabase";
+import type { Metadata } from "next";
+import CopyEmailButton from "@/components/CopyEmailButton";
+import ProjectCard from "@/components/ProjectCard";
+import { ArrowIcon, DownloadIcon, iconFor } from "@/components/Icons";
 import {
   formatDate,
-  isCertificate,
-  localizeJournalHtml,
+  getJournalExcerpt,
   localizeJournalTitle,
-  type JournalItem,
-  type PortfolioItem,
-  stripHtml,
 } from "@/lib/content";
+import { getCertificates, getJournals, getProjects } from "@/lib/data";
+import {
+  achievements,
+  contact,
+  mailto,
+  profile,
+  skillGroups,
+  socialLinks,
+  timeline,
+} from "@/lib/profile";
 
-const stack = ["NEXT.JS", "TYPESCRIPT", "SUPABASE", "GO", "TAILWIND CSS", "POSTGRESQL"];
+export const revalidate = 300;
 
-export const revalidate = 0;
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
+
+const stack = ["NEXT.JS", "REACT", "TYPESCRIPT", "SUPABASE", "POSTGRESQL", "TAILWIND CSS", "GO", "C++", "PYTHON"];
+
+const toneByKind = {
+  work: "tone-coral",
+  research: "tone-sun",
+  community: "tone-secondary",
+  organization: "tone-accent",
+  education: "tone-accent",
+} as const;
 
 export default async function Home() {
-  const [{ data: portfolioData }, { data: journalData }] = await Promise.all([
-    supabase.from("portofolio").select("*").order("created_at", { ascending: false }),
-    supabase.from("jurnal").select("*").order("created_at", { ascending: false }),
+  const [projects, certificates, journals] = await Promise.all([
+    getProjects(),
+    getCertificates(),
+    getJournals(),
   ]);
 
-  const portfolio = (portfolioData ?? []) as PortfolioItem[];
-  const journals = (journalData ?? []) as JournalItem[];
-  const projects = portfolio.filter((item) => !isCertificate(item));
-  const certificates = portfolio.filter(isCertificate);
+  const featured = projects.filter((project) => project.featured).slice(0, 3);
+  const recognitions = achievements.filter((item) => item.type !== "Certification");
+  const credentialCount = Math.max(
+    certificates.length,
+    achievements.filter((item) => item.type === "Certification").length,
+  );
+
+  const stats = [
+    { value: projects.length, label: "Projects" },
+    { value: credentialCount, label: "Certificates" },
+    { value: recognitions.length, label: "Recognitions" },
+  ].filter((stat) => stat.value > 0);
 
   return (
     <>
-      <section className="hero-section relative min-h-screen overflow-hidden pt-32 md:pt-40">
-        <div className="page-shell grid items-center gap-14 pb-20 lg:grid-cols-[1.16fr_0.84fr] lg:gap-20">
+      {/* Hero ------------------------------------------------------------ */}
+      <section className="hero-section relative overflow-hidden pt-32 md:pt-40" aria-labelledby="hero-title">
+        <div className="page-shell grid items-center gap-14 pb-20 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
           <div className="relative z-10">
-            <div className="eyebrow reveal-up">Web developer • Informatics student</div>
-            <h1 className="display-title text-gradient mt-7 reveal-up delay-1">
-              I build digital things that <span className="accent-gradient">feel alive.</span>
+            <p className="eyebrow reveal-up">Informatics student · Telkom University Purwokerto</p>
+            <h1
+              id="hero-title"
+              className="display-title mt-7 text-white reveal-up delay-1"
+            >
+              I build web apps that solve <span className="headline-mark">real problems.</span>
             </h1>
             <p className="mt-8 max-w-xl text-base leading-8 text-zinc-400 reveal-up delay-2 md:text-lg">
-              Hi, I&apos;m <strong className="font-semibold text-zinc-100">Muhammad Zaky Mubarok</strong>.
-              I design and build fast, intuitive, and polished web products—from
-              the first idea to a production-ready experience.
+              Hi, I&apos;m <strong className="font-semibold text-zinc-100">{profile.name}</strong>.{" "}
+              {profile.intro.replace(/^Informatics student at Telkom University Purwokerto, /, "I'm ")}
             </p>
 
-            <div className="mt-10 flex flex-wrap gap-3 reveal-up delay-3">
+            <div className="mt-10 flex flex-wrap items-center gap-3 reveal-up delay-3">
               <Link
                 href="/portofolio"
-                className="group inline-flex items-center gap-3 rounded-full bg-lime-300 px-6 py-3.5 text-sm font-black text-[#202127] transition-all hover:scale-[1.03] hover:bg-lime-200"
+                className="group inline-flex items-center gap-3 rounded-full bg-lime-300 px-6 py-3.5 text-sm font-extrabold text-[#17140f] transition-all hover:-translate-y-0.5 hover:bg-lime-200"
               >
-                Explore selected work
-                <svg className="h-4 w-4 transition-transform group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
-                  <path d="M5 12h14M13 6l6 6-6 6" />
-                </svg>
+                View my work
+                <ArrowIcon className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </Link>
-              <a
-                href="https://wa.me/6282138057177"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-3 rounded-full border border-white/12 bg-white/[0.035] px-6 py-3.5 text-sm font-bold text-white transition-all hover:border-white/30 hover:bg-white/[0.07]"
+              <Link
+                href="/cv"
+                className="inline-flex items-center gap-2.5 rounded-full border border-white/12 bg-white/[0.035] px-6 py-3.5 text-sm font-bold text-white transition-all hover:border-white/30 hover:bg-white/[0.07]"
               >
-                Let&apos;s talk
-                <span className="text-zinc-500">↗</span>
-              </a>
+                <DownloadIcon className="h-4 w-4" />
+                Download CV
+              </Link>
             </div>
 
-            <div className="mt-12 flex flex-wrap items-center gap-7 border-t border-white/[0.08] pt-7 text-xs font-semibold text-zinc-500 reveal-up delay-3">
-              <a href="https://github.com/Zackjek" target="_blank" rel="noreferrer" className="flex items-center gap-2 transition-colors hover:text-white">
-                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path fillRule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clipRule="evenodd" />
-                </svg>
-                GitHub
-              </a>
-              <a href="https://www.instagram.com/mzakkyy_" target="_blank" rel="noreferrer" className="flex items-center gap-2 transition-colors hover:text-white">
-                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                  <rect x="3" y="3" width="18" height="18" rx="5" />
-                  <circle cx="12" cy="12" r="4" />
-                  <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
-                </svg>
-                Instagram
-              </a>
+            <div className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-white/[0.08] pt-7 text-xs font-semibold text-zinc-500 reveal-up delay-3">
+              {socialLinks.map((link) => (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  target={link.href.startsWith("http") ? "_blank" : undefined}
+                  rel="noreferrer"
+                  className="flex items-center gap-2 transition-colors hover:text-white"
+                >
+                  {iconFor(link.label)}
+                  {link.label}
+                </a>
+              ))}
               <span className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-lime-300 pulse-dot" />
-                Banyumas, Indonesia
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
+                {profile.location.split(" — ")[0]}
               </span>
             </div>
           </div>
 
           <div className="relative mx-auto w-full max-w-md lg:max-w-none">
-            <div className="absolute -inset-10 rounded-full bg-cyan-300/[0.08] blur-3xl" />
+            <div className="absolute -inset-10 rounded-full bg-lime-300/[0.07] blur-3xl" />
             <div className="glass-card portrait-frame float-slow relative mx-auto aspect-[4/5] max-w-[420px] overflow-hidden p-3">
               <div className="dark-media portrait-media relative h-full overflow-hidden bg-[#10171c]">
                 <Image
-                  src="/fotokuy.png"
-                  alt="Muhammad Zaky Mubarok"
+                  src={profile.photo}
+                  alt={`Portrait of ${profile.name}`}
                   fill
                   priority
                   sizes="(max-width: 1024px) 420px, 38vw"
-                  className="object-cover object-top grayscale-[18%] transition duration-700 hover:scale-[1.03] hover:grayscale-0"
+                  className="object-cover object-top transition duration-700 hover:scale-[1.03]"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#070b0e] via-transparent to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0d0d0e] via-transparent to-transparent" />
                 <div className="absolute inset-x-0 bottom-0 p-6">
-                  <div className="flex items-end justify-between gap-4">
-                    <div>
-                      <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-lime-300">Currently exploring</p>
-                      <p className="mt-2 text-lg font-bold tracking-tight text-white">Better systems. Better interfaces.</p>
-                    </div>
-                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/15 bg-black/30 backdrop-blur">
-                      <svg className="h-4 w-4 text-lime-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <path d="m7 17 10-10M8 7h9v9" />
-                      </svg>
-                    </span>
-                  </div>
+                  <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-lime-300">Currently</p>
+                  <p className="mt-2 text-lg font-bold tracking-tight text-white">
+                    Building full-stack apps with Next.js &amp; Supabase.
+                  </p>
                 </div>
               </div>
             </div>
 
-            <div className="glass-card floating-chip absolute -left-3 top-[18%] px-4 py-3 shadow-2xl sm:-left-10">
+            <div className="glass-card floating-chip absolute -left-3 top-[14%] px-4 py-3 shadow-2xl sm:-left-10">
               <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-zinc-500">Status</p>
               <p className="mt-1 flex items-center gap-2 text-xs font-bold text-white">
-                <span className="h-1.5 w-1.5 rounded-full bg-lime-300 pulse-dot" />
-                Open to collaborate
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
+                Open to internships
               </p>
             </div>
 
-            <div className="glass-card floating-stats absolute -bottom-5 right-0 grid grid-cols-3 divide-x divide-white/10 overflow-hidden sm:-right-6">
-              {[
-                [String(projects.length).padStart(2, "0"), "Projects"],
-                [String(certificates.length).padStart(2, "0"), "Credentials"],
-                [String(journals.length).padStart(2, "0"), "Notes"],
-              ].map(([value, label]) => (
-                <div key={label} className="px-4 py-3 text-center sm:px-5">
-                  <p className="text-lg font-black text-white">{value}</p>
-                  <p className="font-mono text-[8px] uppercase tracking-wider text-zinc-600">{label}</p>
-                </div>
-              ))}
-            </div>
+            {stats.length > 0 && (
+              <div
+                className="glass-card floating-stats absolute -bottom-5 right-0 grid divide-x divide-white/10 overflow-hidden sm:-right-6"
+                style={{ gridTemplateColumns: `repeat(${stats.length}, minmax(0, 1fr))` }}
+              >
+                {stats.map((stat) => (
+                  <div key={stat.label} className="px-4 py-3 text-center sm:px-5">
+                    <p className="text-lg font-extrabold text-white">{stat.value}</p>
+                    <p className="font-mono text-[8px] uppercase tracking-wider text-zinc-500">{stat.label}</p>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
-        <div className="marquee-surface border-y border-white/[0.08] py-5">
+        <div className="marquee-surface border-y border-white/[0.08] py-5" aria-hidden="true">
           <div className="overflow-hidden">
             <div className="marquee-track flex items-center">
               {[...stack, ...stack].map((item, index) => (
@@ -151,168 +171,248 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="section-pad page-shell" id="about">
-        <div className="grid gap-12 lg:grid-cols-[0.7fr_1.3fr]">
+      {/* Selected work -------------------------------------------------- */}
+      <section className="section-pad page-shell" aria-labelledby="work-title">
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="eyebrow">What I do</p>
-            <h2 className="mt-6 text-3xl font-black tracking-[-0.045em] text-white md:text-4xl">
-              Turning real problems into products people enjoy using.
+            <p className="eyebrow">Selected work</p>
+            <h2 id="work-title" className="mt-5 text-4xl font-extrabold tracking-[-0.05em] text-white md:text-5xl">
+              Things I&apos;ve built.
             </h2>
+            <p className="mt-4 max-w-xl text-sm leading-7 text-zinc-500">
+              Real products and team projects — each with the problem, my role, and what I learned.
+            </p>
+          </div>
+          <Link href="/portofolio" className="group inline-flex items-center gap-2 text-sm font-bold text-zinc-300 transition-colors hover:text-lime-300">
+            All {projects.length} projects
+            <ArrowIcon className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+          </Link>
+        </div>
+
+        <div className="mt-12 grid gap-5 md:grid-cols-2">
+          {featured.map((project, index) => (
+            <ProjectCard key={project.id} project={project} wide={index === 0} priority={index === 0} />
+          ))}
+        </div>
+      </section>
+
+      {/* Recognition --------------------------------------------------- */}
+      <section className="section-wash section-pad border-y border-white/[0.07]" aria-labelledby="recognition-title">
+        <div className="page-shell">
+          <div className="grid gap-10 lg:grid-cols-[0.75fr_1.25fr]">
+            <div>
+              <p className="eyebrow">Recognition</p>
+              <h2 id="recognition-title" className="mt-5 text-4xl font-extrabold tracking-[-0.05em] text-white">
+                Beyond the classroom.
+              </h2>
+              <p className="mt-4 max-w-sm text-sm leading-7 text-zinc-500">
+                Research, community service, and certifications — each linked to a public source.
+              </p>
+              <Link
+                href="/sertifikat"
+                className="mt-8 inline-flex items-center gap-2 rounded-full border border-lime-300/30 bg-lime-300/[0.08] px-5 py-3 text-sm font-bold text-lime-200 transition-all hover:bg-lime-300/15"
+              >
+                See all credentials <ArrowIcon diagonal className="h-4 w-4" />
+              </Link>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              {recognitions.map((item, index) => (
+                <a
+                  key={item.title}
+                  href={item.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={`glass-card interactive-card group flex flex-col rounded-[1.6rem] p-6 ${index === 0 ? "tone-sun" : "tone-secondary"}`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="chip">
+                      <span className="tone-dot h-1.5 w-1.5 rounded-full" />
+                      {item.type}
+                    </span>
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-600">{item.date}</span>
+                  </div>
+                  <h3 className="mt-8 text-lg font-bold leading-snug tracking-tight text-white">{item.title}</h3>
+                  <p className="mt-3 text-sm leading-6 text-zinc-500">{item.description}</p>
+                  <p className="mt-auto flex items-center gap-1.5 pt-6 text-xs font-bold text-zinc-400 transition-colors group-hover:text-lime-300">
+                    {item.issuer.split(" · ")[0]} <ArrowIcon diagonal className="h-3.5 w-3.5" />
+                  </p>
+                </a>
+              ))}
+
+              <Link
+                href="/sertifikat"
+                className="glass-card interactive-card group flex flex-col justify-between gap-6 rounded-[1.6rem] p-6 tone-accent sm:col-span-2 sm:flex-row sm:items-center"
+              >
+                <div className="flex items-center gap-5">
+                  <span className="stat-number text-white">{credentialCount}</span>
+                  <div>
+                    <p className="font-bold text-white">Professional certificates</p>
+                    <p className="mt-1 text-sm text-zinc-500">Google (Coursera) · Huawei ICT Academy</p>
+                  </div>
+                </div>
+                <span className="inline-flex items-center gap-2 text-xs font-bold text-zinc-400 transition-colors group-hover:text-lime-300">
+                  View certificates <ArrowIcon className="h-3.5 w-3.5" />
+                </span>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Skills --------------------------------------------------------- */}
+      <section className="section-pad page-shell" aria-labelledby="skills-title">
+        <div className="grid gap-12 lg:grid-cols-[0.75fr_1.25fr]">
+          <div>
+            <p className="eyebrow">Toolkit</p>
+            <h2 id="skills-title" className="mt-5 text-4xl font-extrabold tracking-[-0.05em] text-white">
+              What I work with.
+            </h2>
+            <p className="mt-4 max-w-sm text-sm leading-7 text-zinc-500">
+              A product-minded stack for the web, backed by solid computer-science fundamentals.
+            </p>
+            <Link href="/about" className="group mt-8 inline-flex items-center gap-2 text-sm font-bold text-zinc-300 transition-colors hover:text-lime-300">
+              More about me <ArrowIcon className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </Link>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            {[
-              {
-                number: "01",
-                title: "Frontend engineering",
-                copy: "Responsive interfaces with thoughtful interactions, strong accessibility, and fast performance.",
-              },
-              {
-                number: "02",
-                title: "Backend & data",
-                copy: "Well-structured APIs, authentication, storage, and databases designed to grow with the product.",
-              },
-              {
-                number: "03",
-                title: "Product thinking",
-                copy: "I look beyond the code to shape clear flows, priorities, and a cohesive user experience.",
-              },
-              {
-                number: "04",
-                title: "Continuous learning",
-                copy: "Regular experiments and documentation turn every project into a stronger foundation for the next.",
-              },
-            ].map((service) => (
-              <article key={service.number} className="glass-card interactive-card color-card organic-card min-h-52 p-6">
-                <span className="card-accent font-mono text-[10px] font-bold tracking-[0.18em]">{service.number}</span>
-                <h3 className="mt-12 text-xl font-bold tracking-tight text-white">{service.title}</h3>
-                <p className="mt-3 text-sm leading-6 text-zinc-500">{service.copy}</p>
+            {skillGroups.map((group, index) => (
+              <article
+                key={group.title}
+                className={`glass-card rounded-[1.6rem] p-6 ${["tone-accent", "tone-secondary", "tone-coral", "tone-sun"][index % 4]}`}
+              >
+                <div className="flex items-center gap-2.5">
+                  <span className="tone-dot h-2 w-2 rounded-full" />
+                  <h3 className="font-bold tracking-tight text-white">{group.title}</h3>
+                </div>
+                <p className="mt-2 text-sm leading-6 text-zinc-500">{group.description}</p>
+                <div className="mt-5 flex flex-wrap gap-1.5">
+                  {group.items.map((item) => (
+                    <span key={item} className="chip">
+                      {item}
+                    </span>
+                  ))}
+                </div>
               </article>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="section-wash section-pad border-y border-white/[0.07]">
-        <div className="page-shell">
-          <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="eyebrow">Selected work</p>
-              <h2 className="mt-5 text-4xl font-black tracking-[-0.05em] text-white md:text-5xl">Latest work.</h2>
-            </div>
-            <Link href="/portofolio" className="group inline-flex items-center gap-2 text-sm font-bold text-zinc-300 transition-colors hover:text-lime-300">
-              View all work
-              <span className="transition-transform group-hover:translate-x-1">→</span>
-            </Link>
+      {/* Experience ------------------------------------------------------ */}
+      <section className="section-pad border-t border-white/[0.07]" aria-labelledby="experience-title">
+        <div className="page-shell grid gap-12 lg:grid-cols-[0.75fr_1.25fr]">
+          <div>
+            <p className="eyebrow">Experience</p>
+            <h2 id="experience-title" className="mt-5 text-4xl font-extrabold tracking-[-0.05em] text-white">
+              Recent journey.
+            </h2>
+            <p className="mt-4 max-w-sm text-sm leading-7 text-zinc-500">
+              Projects, research teams, and organisation work alongside my studies.
+            </p>
           </div>
-
-          <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {projects.length > 0 ? (
-              projects.slice(0, 3).map((project, index) => (
-                <Link
-                  key={project.id}
-                  href={`/portofolio/${project.id}`}
-                  className={`glass-card interactive-card color-card organic-card group p-3 ${index === 0 ? "md:col-span-2 lg:col-span-1" : ""}`}
-                >
-                  <div className="dark-media relative aspect-[4/3] overflow-hidden rounded-xl bg-[#10171c]">
-                    {project.gambar_url ? (
-                      <img src={project.gambar_url} alt={project.judul} className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
-                    ) : (
-                      <div className="grid h-full place-items-center font-mono text-xs text-zinc-700">NO PREVIEW</div>
-                    )}
-                    <span className="absolute left-3 top-3 rounded-full border border-white/15 bg-black/45 px-3 py-1.5 font-mono text-[9px] uppercase tracking-wider text-white backdrop-blur-md">
-                      Project 0{index + 1}
-                    </span>
-                  </div>
-                  <div className="p-3 pb-4 pt-5">
-                    <h3 className="text-lg font-bold text-white">{project.judul}</h3>
-                    <p className="mt-2 line-clamp-2 text-sm leading-6 text-zinc-500">{project.deskripsi}</p>
-                  </div>
-                </Link>
-              ))
-            ) : (
-              <div className="glass-card col-span-full rounded-2xl p-10 text-center text-sm text-zinc-500">
-                New work will be featured here soon.
-              </div>
-            )}
-          </div>
+          <ol className="timeline grid gap-9">
+            {timeline.slice(0, 4).map((item) => (
+              <li key={item.title} className={`relative pl-9 ${toneByKind[item.kind]}`}>
+                <span className="timeline-dot" />
+                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-500">{item.period}</p>
+                <h3 className="mt-2 text-lg font-bold tracking-tight text-white">{item.title}</h3>
+                <p className="mt-1 text-sm font-semibold text-zinc-400">{item.org}</p>
+                <p className="mt-3 max-w-2xl text-sm leading-7 text-zinc-500">{item.description}</p>
+                {item.href && (
+                  <a
+                    href={item.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-zinc-400 transition-colors hover:text-lime-300"
+                  >
+                    Source <ArrowIcon diagonal className="h-3.5 w-3.5" />
+                  </a>
+                )}
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
-      <section className="section-pad page-shell">
-        <div className="certificate-panel grid overflow-hidden border border-white/[0.09] lg:grid-cols-[1fr_0.85fr]">
-          <div className="relative p-8 md:p-12 lg:p-16">
-            <div className="absolute -left-20 -top-20 h-64 w-64 rounded-full bg-lime-300/[0.07] blur-3xl" />
-            <div className="relative">
-              <p className="eyebrow">Verified growth</p>
-              <h2 className="mt-6 max-w-xl text-4xl font-black tracking-[-0.05em] text-white md:text-5xl">
-                Every credential reflects a real learning journey.
-              </h2>
-              <p className="mt-6 max-w-xl text-base leading-7 text-zinc-400">
-                Explore training, competitions, and achievements, with every
-                credential available directly as an image or PDF.
-              </p>
-              <Link href="/sertifikat" className="mt-9 inline-flex items-center gap-3 rounded-full border border-lime-300/30 bg-lime-300/[0.08] px-5 py-3 text-sm font-bold text-lime-200 transition-all hover:bg-lime-300/15">
-                Explore credentials <span>↗</span>
-              </Link>
-            </div>
-          </div>
-          <div className="ambient-mint grid min-h-[310px] place-items-center border-t border-white/[0.08] p-8 lg:border-l">
-            <div className="relative grid h-56 w-56 place-items-center rounded-full border border-dashed border-white/20">
-              <div className="absolute inset-5 rounded-full border border-white/[0.08]" />
-              <div className="text-center">
-                <p className="text-7xl font-black tracking-[-0.07em] text-white">{String(certificates.length).padStart(2, "0")}</p>
-                <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.2em] text-lime-300">Credentials</p>
-              </div>
-              <span className="absolute right-2 top-8 grid h-11 w-11 place-items-center rounded-full bg-lime-300 font-black text-[#202127]">✓</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="section-pad border-t border-white/[0.07]">
-        <div className="page-shell">
-          <div className="grid gap-10 lg:grid-cols-[0.7fr_1.3fr]">
+      {/* Journal --------------------------------------------------------- */}
+      {journals.length > 0 && (
+        <section className="section-pad border-t border-white/[0.07]" aria-labelledby="journal-title">
+          <div className="page-shell grid gap-10 lg:grid-cols-[0.75fr_1.25fr]">
             <div>
               <p className="eyebrow">Learning log</p>
-              <h2 className="mt-5 text-4xl font-black tracking-[-0.05em] text-white">Notes from the process.</h2>
+              <h2 id="journal-title" className="mt-5 text-4xl font-extrabold tracking-[-0.05em] text-white">
+                Notes from the process.
+              </h2>
               <p className="mt-4 max-w-sm text-sm leading-7 text-zinc-500">
-                Weekly notes on experiments, challenges, and lessons worth carrying forward.
+                Weekly reflections on what I learned, shipped, and want to improve.
               </p>
+              <Link href="/jurnal" className="group mt-8 inline-flex items-center gap-2 text-sm font-bold text-zinc-300 transition-colors hover:text-lime-300">
+                Read the journal <ArrowIcon className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </Link>
             </div>
             <div className="divide-y divide-white/[0.08] border-y border-white/[0.08]">
-              {journals.length > 0 ? (
-                journals.slice(0, 3).map((journal, index) => (
-                  <Link key={journal.id} href={`/jurnal/${journal.id}`} className="journal-row group grid gap-4 py-6 sm:grid-cols-[3rem_1fr_auto] sm:items-center">
-                    <span className="font-mono text-[10px] text-zinc-600">0{index + 1}</span>
-                    <div>
-                      <h3 className="font-bold text-zinc-200 transition-colors group-hover:text-lime-300">{localizeJournalTitle(journal.judul)}</h3>
-                      <p className="mt-2 line-clamp-2 text-sm leading-6 text-zinc-600">{stripHtml(localizeJournalHtml(journal.konten))}</p>
-                    </div>
-                    <div className="flex items-center gap-4">
-                      <span className="font-mono text-[9px] uppercase tracking-wider text-zinc-600">{formatDate(journal.created_at, { month: "short" })}</span>
-                      <span className="text-zinc-600 transition-transform group-hover:translate-x-1 group-hover:text-lime-300">→</span>
-                    </div>
-                  </Link>
-                ))
-              ) : (
-                <p className="py-10 text-sm text-zinc-600">The first note is in progress.</p>
-              )}
+              {journals.slice(0, 3).map((journal) => (
+                <Link
+                  key={journal.id}
+                  href={`/jurnal/${journal.id}`}
+                  className="journal-row group grid gap-3 py-6 sm:grid-cols-[1fr_auto] sm:items-center sm:gap-8"
+                >
+                  <div>
+                    <h3 className="font-bold text-zinc-200 transition-colors group-hover:text-lime-300">
+                      {localizeJournalTitle(journal.judul)}
+                    </h3>
+                    <p className="mt-2 line-clamp-2 text-sm leading-6 text-zinc-500">{getJournalExcerpt(journal.konten)}</p>
+                  </div>
+                  <div className="flex items-center gap-4">
+                    <time dateTime={journal.created_at} className="font-mono text-[10px] uppercase tracking-wider text-zinc-600">
+                      {formatDate(journal.created_at, { month: "short" })}
+                    </time>
+                    <ArrowIcon className="h-4 w-4 text-zinc-600 transition-transform group-hover:translate-x-1 group-hover:text-lime-300" />
+                  </div>
+                </Link>
+              ))}
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
-      <section className="page-shell pb-24">
+      {/* Contact --------------------------------------------------------- */}
+      <section id="contact" className="page-shell scroll-mt-28 pb-24 pt-8" aria-labelledby="contact-title">
         <div className="cta-panel relative overflow-hidden border px-7 py-12 md:px-12 md:py-16">
-          <div className="absolute -right-10 -top-24 text-[15rem] font-black leading-none text-black/[0.055]">Z</div>
-          <div className="relative flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+          <div className="absolute -right-6 -top-20 text-[15rem] font-black leading-none text-black/[0.05]" aria-hidden="true">
+            {profile.initials[1]}
+          </div>
+          <div className="relative grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
             <div>
-              <p className="font-mono text-[10px] font-black uppercase tracking-[0.2em]">Have an idea?</p>
-              <h2 className="mt-5 max-w-3xl text-4xl font-black tracking-[-0.055em] md:text-6xl">Let&apos;s build something useful.</h2>
+              <p className="font-mono text-[10px] font-extrabold uppercase tracking-[0.2em]">Have a project or internship?</p>
+              <h2 id="contact-title" className="mt-5 max-w-3xl text-4xl font-extrabold tracking-[-0.055em] md:text-6xl">
+                Let&apos;s build something useful together.
+              </h2>
+              <p className="mt-5 max-w-xl text-base leading-7 opacity-80">
+                {profile.availability}.
+              </p>
             </div>
-            <a href="https://wa.me/6282138057177" target="_blank" rel="noreferrer" className="inline-flex w-max items-center gap-3 rounded-full bg-[#202127] px-6 py-3.5 text-sm font-bold text-white transition-transform hover:scale-[1.03]">
-              Start a conversation <span className="text-lime-300">↗</span>
-            </a>
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap lg:justify-end">
+              <a
+                href={mailto("Let's work together")}
+                className="inline-flex items-center justify-center gap-2.5 rounded-full btn-ink px-6 py-3.5 text-sm font-bold transition-transform hover:-translate-y-0.5"
+              >
+                {iconFor("Email")} Email me
+              </a>
+              <CopyEmailButton
+                email={contact.email}
+                className="inline-flex items-center justify-center rounded-full border border-black/20 px-6 py-3.5 text-sm font-bold transition-colors hover:bg-black/[0.06]"
+              />
+              <a
+                href={contact.whatsapp}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center justify-center gap-2.5 rounded-full border border-black/20 px-6 py-3.5 text-sm font-bold transition-colors hover:bg-black/[0.06]"
+              >
+                {iconFor("WhatsApp")} WhatsApp
+              </a>
+            </div>
           </div>
         </div>
       </section>

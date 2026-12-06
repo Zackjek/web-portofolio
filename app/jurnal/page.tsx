@@ -3,27 +3,22 @@ import Link from "next/link";
 import ShareButton from "@/components/ShareButton";
 import {
   formatDate,
-  localizeJournalHtml,
+  getJournalExcerpt,
   localizeJournalTitle,
-  stripHtml,
-  type JournalItem,
 } from "@/lib/content";
-import { supabase } from "@/lib/supabase";
+import { getJournals } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Journal",
-  description: "Learning notes, experiments, and reflections by Muhammad Zaky Mubarok.",
+  description:
+    "Weekly learning logs by Muhammad Zaky Mubarok — what I studied, built, and learned as an Informatics student at Telkom University Purwokerto.",
+  alternates: { canonical: "/jurnal" },
 };
 
-export const revalidate = 0;
+export const revalidate = 300;
 
 export default async function JournalPage() {
-  const { data } = await supabase
-    .from("jurnal")
-    .select("*")
-    .order("created_at", { ascending: false });
-
-  const journals = (data ?? []) as JournalItem[];
+  const journals = await getJournals();
 
   return (
     <section className="page-intro section-pad page-shell pt-36 md:pt-44">
@@ -61,7 +56,7 @@ export default async function JournalPage() {
                     {localizeJournalTitle(journal.judul)}
                   </h2>
                   <p className="mt-3 line-clamp-2 max-w-3xl text-sm leading-7 text-zinc-600">
-                    {stripHtml(localizeJournalHtml(journal.konten))}
+                    {getJournalExcerpt(journal.konten)}
                   </p>
                 </Link>
                 <div className="relative z-10 flex items-center gap-3">

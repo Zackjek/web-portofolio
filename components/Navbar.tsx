@@ -4,9 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import ThemeToggle from "@/components/ThemeToggle";
+import { contact, mailto } from "@/lib/profile";
 
 const links = [
   { href: "/", label: "Home" },
+  { href: "/about", label: "About" },
   { href: "/portofolio", label: "Work" },
   { href: "/sertifikat", label: "Credentials" },
   { href: "/jurnal", label: "Journal" },
@@ -16,6 +18,21 @@ export default function Navbar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [lastPathname, setLastPathname] = useState(pathname);
+
+  if (pathname !== lastPathname) {
+    setLastPathname(pathname);
+    setOpen(false);
+  }
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 16);
@@ -25,7 +42,7 @@ export default function Navbar() {
   }, []);
 
   return (
-    <header className={`site-header fixed inset-x-0 top-0 z-50 transition-all duration-300 ${scrolled ? "site-header-scrolled border-b border-white/[0.08] backdrop-blur-2xl" : "bg-transparent"}`}>
+    <header className={`site-header no-print fixed inset-x-0 top-0 z-50 transition-all duration-300 ${scrolled ? "site-header-scrolled border-b border-white/[0.08] backdrop-blur-2xl" : "bg-transparent"}`}>
       <nav className="page-shell flex h-20 items-center justify-between" aria-label="Main navigation">
         <Link href="/" className="group inline-flex items-center gap-3" aria-label="Back to home">
           <span className="brand-mark grid h-10 w-10 place-items-center rounded-full border border-white/15 font-mono text-xs font-black transition-all group-hover:rotate-6 group-hover:border-lime-300/50">
@@ -33,7 +50,7 @@ export default function Navbar() {
           </span>
           <span className="hidden leading-tight sm:block">
             <span className="block text-sm font-bold tracking-tight text-white">Muhammad Zaky</span>
-            <span className="block font-mono text-[9px] uppercase tracking-[0.19em] text-zinc-600">Developer / Student</span>
+            <span className="block font-mono text-[9px] uppercase tracking-[0.19em] text-zinc-600">Web Developer</span>
           </span>
         </Link>
 
@@ -57,13 +74,10 @@ export default function Navbar() {
         <div className="flex items-center gap-3">
           <ThemeToggle />
           <a
-            href="https://wa.me/6282138057177"
-            target="_blank"
-            rel="noreferrer"
-            className="hidden items-center gap-2 rounded-full border border-lime-300/25 bg-lime-300/[0.08] px-4 py-2.5 text-xs font-bold text-lime-200 transition-all hover:border-lime-300/60 hover:bg-lime-300/15 sm:inline-flex"
+            href={mailto("Let's work together")}
+            className="hidden items-center gap-2 rounded-full bg-lime-300 px-4 py-2.5 text-xs font-extrabold text-[#17140f] transition-all hover:-translate-y-0.5 hover:bg-lime-200 sm:inline-flex"
           >
-            <span className="h-1.5 w-1.5 rounded-full bg-lime-300 pulse-dot" />
-            Let&apos;s collaborate
+            Get in touch
           </a>
           <button
             type="button"
@@ -103,6 +117,22 @@ export default function Navbar() {
                 </Link>
               );
             })}
+            <div className="mt-2 grid grid-cols-2 gap-2 border-t border-white/[0.08] p-2 pt-4">
+              <a
+                href={mailto("Let's work together")}
+                className="rounded-xl bg-lime-300 px-4 py-3 text-center text-sm font-extrabold text-[#17140f]"
+              >
+                Email me
+              </a>
+              <Link
+                href="/cv"
+                onClick={() => setOpen(false)}
+                className="rounded-xl border border-white/10 px-4 py-3 text-center text-sm font-bold text-zinc-200"
+              >
+                View CV
+              </Link>
+            </div>
+            <p className="px-4 pb-3 pt-1 text-center font-mono text-[10px] text-zinc-600">{contact.email}</p>
           </div>
         </div>
       </nav>

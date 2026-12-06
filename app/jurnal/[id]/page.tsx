@@ -1,34 +1,49 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import ShareButton from "@/components/ShareButton";
 import {
   formatDate,
   formatJournalHtml,
+  getJournalExcerpt,
   localizeJournalTitle,
 } from "@/lib/content";
-import { supabase } from "@/lib/supabase";
+import { getJournal, getJournals } from "@/lib/data";
 
-export default async function JournalDetailPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export const revalidate = 300;
+
+type Params = { params: Promise<{ id: string }> };
+
+export async function generateStaticParams() {
+  const journals = await getJournals();
+  return journals.map((journal) => ({ id: String(journal.id) }));
+}
+
+export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { id } = await params;
-  const { data: journal } = await supabase
-    .from("jurnal")
-    .select("*")
-    .eq("id", id)
-    .single();
+  const journal = await getJournal(id);
+  if (!journal) return { title: "Entry not found", robots: { index: false } };
+  const title = localizeJournalTitle(journal.judul);
+  const description = getJournalExcerpt(journal.konten, 160) || "Weekly learning log.";
+  return {
+    title,
+    description,
+    alternates: { canonical: `/jurnal/${journal.id}` },
+    openGraph: {
+      title: `${title} — Muhammad Zaky Mubarok`,
+      description,
+      type: "article",
+      publishedTime: journal.created_at,
+      url: `/jurnal/${journal.id}`,
+    },
+  };
+}
 
-  if (!journal) {
-    return (
-      <div className="page-shell grid min-h-screen place-items-center pt-24 text-center">
-        <div>
-          <p className="font-mono text-xs uppercase tracking-wider text-zinc-600">404 / Entry not found</p>
-          <Link href="/jurnal" className="mt-5 inline-block text-sm font-bold text-lime-300">Back to journal</Link>
-        </div>
-      </div>
-    );
-  }
+export default async function JournalDetailPage({ params }: Params) {
+  const { id } = await params;
+  const journal = await getJournal(id);
+
+  if (!journal) notFound();
 
   return (
     <section className="section-pad page-shell pt-32 md:pt-40">

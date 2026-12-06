@@ -22,6 +22,7 @@ import {
 } from "@/lib/content";
 import { supabase } from "@/lib/supabase";
 import { removeMedia, uploadMedia } from "@/lib/storage";
+import { requestSiteRevalidation } from "@/lib/revalidate-client";
 
 type ContentKind = "semua" | "sertifikat" | "portofolio" | "jurnal";
 
@@ -710,6 +711,7 @@ export default function AdminContentManager({
         );
         setEditing(null);
         setNotice(`Journal entry “${draft.title}” updated successfully.`);
+        void requestSiteRevalidation();
         return;
       }
 
@@ -785,6 +787,7 @@ export default function AdminContentManager({
         setNotice(
           `${kindLabel[draft.kind]} “${draft.title}” updated successfully.${cleanupWarning}`,
         );
+        void requestSiteRevalidation();
       }
     } catch (saveError) {
       setError(`Failed to save changes: ${errorMessage(saveError)}`);
@@ -834,6 +837,7 @@ export default function AdminContentManager({
       setNotice(
         `${kindLabel[deletedKind]} “${deletedTitle}” deleted successfully.${cleanupWarning}`,
       );
+      void requestSiteRevalidation();
     } catch (deleteError) {
       setError(`Failed to delete content: ${errorMessage(deleteError)}`);
     } finally {

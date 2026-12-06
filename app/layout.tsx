@@ -1,10 +1,26 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Script from "next/script";
+import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import InteractiveBackground from "@/components/InteractiveBackground";
 import PageMotion from "@/components/PageMotion";
+import { contact, education, profile, SITE_URL, socialLinks } from "@/lib/profile";
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-jakarta",
+  display: "swap",
+});
+
+const jetbrains = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains",
+  display: "swap",
+});
 
 const passwordRecoveryRedirect = `
   (() => {
@@ -45,29 +61,71 @@ const themeInitializer = `
   })();
 `;
 
+const description =
+  "Muhammad Zaky Mubarok — Informatics student at Telkom University Purwokerto and web developer building full-stack apps with Next.js, TypeScript, and Supabase.";
+
 export const metadata: Metadata = {
-  metadataBase: new URL("https://muhammadzakymubarok-portofolio.vercel.app"),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "Muhammad Zaky Mubarok — Developer Portfolio",
+    default: "Muhammad Zaky Mubarok — Web Developer & Informatics Student",
     template: "%s — Muhammad Zaky Mubarok",
   },
-  description:
-    "Muhammad Zaky Mubarok's portfolio — an Informatics student and web developer building modern digital products.",
+  description,
+  applicationName: "Muhammad Zaky Mubarok",
+  authors: [{ name: profile.name, url: SITE_URL }],
+  creator: profile.name,
   keywords: [
     "Muhammad Zaky Mubarok",
-    "web developer",
-    "Next.js",
-    "portfolio",
+    "Zaky Mubarok",
+    "Telkom University Purwokerto",
+    "web developer Purwokerto",
+    "Next.js developer",
     "informatics student",
+    "portfolio",
   ],
   openGraph: {
-    title: "Muhammad Zaky Mubarok — Developer Portfolio",
-    description:
-      "Projects, credentials, and learning notes from Muhammad Zaky Mubarok's journey in technology.",
+    title: "Muhammad Zaky Mubarok — Web Developer & Informatics Student",
+    description,
+    url: SITE_URL,
+    siteName: "Muhammad Zaky Mubarok",
     type: "website",
     locale: "en_US",
-    images: ["/fotokuy.png"],
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "Muhammad Zaky Mubarok — Web Developer",
+    description,
+  },
+  robots: { index: true, follow: true },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#101113" },
+    { media: "(prefers-color-scheme: light)", color: "#f5f2eb" },
+  ],
+};
+
+const personJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: profile.name,
+  url: SITE_URL,
+  image: `${SITE_URL}${profile.photo}`,
+  jobTitle: profile.role,
+  email: `mailto:${contact.email}`,
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Purwokerto",
+    addressRegion: "Central Java",
+    addressCountry: "ID",
+  },
+  alumniOf: education.map((item) => ({
+    "@type": "CollegeOrUniversity",
+    name: item.school,
+  })),
+  knowsAbout: ["Web development", "Next.js", "TypeScript", "Supabase", "PostgreSQL"],
+  sameAs: socialLinks.filter((link) => link.href.startsWith("http")).map((link) => link.href),
 };
 
 export default function RootLayout({
@@ -76,7 +134,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={`${jakarta.variable} ${jetbrains.variable}`} suppressHydrationWarning>
       <Script id="theme-initializer" strategy="beforeInteractive">
         {themeInitializer}
       </Script>
@@ -84,11 +142,22 @@ export default function RootLayout({
         {passwordRecoveryRedirect}
       </Script>
       <body suppressHydrationWarning>
+        <a href="#main-content" className="skip-link">
+          Skip to content
+        </a>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+        />
         <InteractiveBackground />
         <PageMotion />
         <Navbar />
-        <main className="relative z-10 min-h-screen">{children}</main>
+        <main id="main-content" className="relative z-10 min-h-screen">
+          {children}
+        </main>
         <Footer />
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );

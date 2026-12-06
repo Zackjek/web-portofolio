@@ -19,6 +19,28 @@ Personal portfolio built with Next.js 16, React 19, Tailwind CSS 4, and Supabase
 - Dynamic content powered by Supabase
 - Journal summaries cleaned from legacy Microsoft Word/VML styling artifacts
 - Accessible mobile navigation and reduced-motion support
+- About page (bio, education, experience timeline, skills, recognition) and a printable `/cv` page
+- Curated project case studies (problem, approach, features, stack, learnings) merged with admin-published projects
+- Incremental static regeneration (5 min) plus instant revalidation after every admin change
+- Per-page metadata, canonical URLs, generated Open Graph images, JSON-LD, `robots.txt`, and `sitemap.xml`
+- Real HTTP 404 for unknown pages, projects, and journal entries
+- `next/image` optimization (including Supabase Storage uploads), Vercel Analytics, and Speed Insights
+
+## Editing personal content
+
+Most personal content lives in code so it is versioned and type-checked:
+
+| What | Where |
+| --- | --- |
+| Name, bio, contact links, education, experience timeline, achievements, skills | `lib/profile.ts` |
+| Curated project case studies | `lib/projects.ts` |
+| Projects, certificates, and journal entries | `/admin` (Supabase) |
+
+To show LinkedIn everywhere (navbar, footer, hero, CV, structured data), set
+`contact.linkedin` in `lib/profile.ts`.
+
+After any change in `/admin`, the studio calls `POST /api/revalidate` (verified
+with the admin's Supabase session) so the public pages update immediately.
 
 ## Local development
 

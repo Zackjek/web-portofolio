@@ -5,6 +5,7 @@ import AdminContentManager from "@/components/AdminContentManager";
 import { CERTIFICATE_MARKER } from "@/lib/content";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import { removeMedia, uploadMedia } from "@/lib/storage";
+import { requestSiteRevalidation } from "@/lib/revalidate-client";
 
 type Tab = "kelola" | "jurnal" | "portofolio" | "sertifikat";
 type AccessState = "checking" | "guest" | "authorized" | "denied";
@@ -386,6 +387,11 @@ function AdminPanel({
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [contentVersion, setContentVersion] = useState(0);
+
+  useEffect(() => {
+    // Every successful publish bumps contentVersion; refresh public pages.
+    if (contentVersion > 0) void requestSiteRevalidation();
+  }, [contentVersion]);
   const editorRef = useRef<HTMLDivElement>(null);
 
   const [journalTitle, setJournalTitle] = useState("");

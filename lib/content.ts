@@ -343,3 +343,75 @@ export function formatDate(date: string, options?: Intl.DateTimeFormatOptions) {
     ...options,
   }).format(new Date(date));
 }
+
+const keycapPattern = /[0-9]\uFE0F?\s*\u20E3/gu;
+
+const dayPattern = /^(monday|tuesday|wednesday|thursday|friday|saturday|sunday)$/i;
+const emptyActivityPattern = /^(?:-|–|no academic support activities|none|n\/a)?$/i;
+
+const cellText = (html: string) =>
+  html
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;|&#160;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/\s+/g, " ")
+    .trim();
+
+/** Pulls the non-empty "Activity" cells out of the weekly activity table. */
+function getWeeklyActivities(html: string) {
+  const translate = (value: string) =>
+    legacyJournalTranslations.reduce(
+      (text, [pattern, replacement]) => text.replace(pattern, replacement),
+      value,
+    );
+  const activities: string[] = [];
+  for (const row of html.match(/<tr[\s\S]*?<\/tr>/gi) ?? []) {
+    const cells = [...row.matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/gi)].map((match) =>
+      translate(cellText(match[1])),
+    );
+    if (cells.length >= 2 && dayPattern.test(cells[0]) && !emptyActivityPattern.test(cells[1])) {
+      activities.push(cells[1].replace(/^./, (c) => c.toUpperCase()));
+    }
+  }
+  return [...new Set(activities)];
+}
+
+/**
+ * Short, readable summary for journal cards. Prefers the week's actual
+ * activities, then the "key achievements" line, then the first sentence(s).
+ */
+export function getJournalExcerpt(html: string | null | undefined, maxLength = 170) {
+  const localized = localizeJournalHtml(html);
+  const activities = getWeeklyActivities(html ?? "");
+
+  const text = stripHtml(localized)
+    .replace(keycapPattern, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  const achievements = text.match(
+    /Key achievements:\s*(.+?)(?:\s+(?:Progress Toward Semester Goals|Semester goal:|Weekly Challenges)|$)/i,
+  )?.[1];
+
+  const source = activities.length
+    ? `This week: ${activities.join(" · ")}.`
+    : achievements
+      ? `Highlights: ${achievements.trim()}`
+      : text.replace(/^Weekly Activity Summary\s*\(Week \d+\)\s*/i, "");
+
+  if (source.length <= maxLength) return source;
+  return `${source.slice(0, maxLength).replace(/\s+\S*$/, "")}…`;
+}
+
+/** Hide accidental duplicates (same title) while keeping the newest entry. */
+export function dedupeJournals<T extends { judul: string; created_at: string }>(items: T[]) {
+  const seen = new Set<string>();
+  return [...items]
+    .sort((a, b) => +new Date(b.created_at) - +new Date(a.created_at))
+    .filter((item) => {
+      const key = localizeJournalTitle(item.judul).trim().toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+}
