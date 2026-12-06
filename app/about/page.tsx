@@ -6,6 +6,7 @@ import {
   achievements,
   contact,
   education,
+  languages,
   mailto,
   nowItems,
   profile,
@@ -64,8 +65,8 @@ export default function AboutPage() {
             <div className="glass-card portrait-frame overflow-hidden p-3">
               <div className="dark-media portrait-media relative aspect-[4/5] overflow-hidden bg-[#10171c]">
                 <Image
-                  src="/foto-zaky.jpeg"
-                  alt={`Photo of ${profile.name}`}
+                  src={profile.photo}
+                  alt={`Formal portrait of ${profile.name}`}
                   fill
                   sizes="(max-width: 1024px) 90vw, 30vw"
                   className="object-cover object-top"
@@ -82,6 +83,19 @@ export default function AboutPage() {
                 <div key={term} className="grid grid-cols-[6.5rem_1fr] gap-3">
                   <dt className="font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-600">{term}</dt>
                   <dd className="text-zinc-300">{value}</dd>
+                </div>
+              ))}
+              {[
+                ["Email", contact.email],
+                ["Campus email", contact.campusEmail],
+              ].map(([term, address]) => (
+                <div key={term} className="grid grid-cols-[6.5rem_1fr] gap-3">
+                  <dt className="font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-600">{term}</dt>
+                  <dd className="min-w-0">
+                    <a href={mailto("Hello Zaky", address)} className="link-underline break-all text-zinc-300 hover:text-lime-300">
+                      {address}
+                    </a>
+                  </dd>
                 </div>
               ))}
               <div className="flex flex-wrap gap-2 border-t border-white/[0.08] pt-4">
@@ -140,7 +154,7 @@ export default function AboutPage() {
                 <p className="mt-3 max-w-2xl text-sm leading-7 text-zinc-500">{item.description}</p>
                 {item.href && (
                   <a href={item.href} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-zinc-400 transition-colors hover:text-lime-300">
-                    Source <ArrowIcon diagonal className="h-3.5 w-3.5" />
+                    {item.href.startsWith("/certificates/") ? "View certificate" : "Source"} <ArrowIcon diagonal className="h-3.5 w-3.5" />
                   </a>
                 )}
               </li>
@@ -152,7 +166,7 @@ export default function AboutPage() {
       <section className="section-pad border-t border-white/[0.07]" aria-labelledby="education-title">
         <div className="page-shell grid gap-12 lg:grid-cols-[0.75fr_1.25fr]">
           <div>
-            <p className="eyebrow">Education</p>
+            <p className="eyebrow">Education &amp; languages</p>
             <h2 id="education-title" className="mt-5 text-4xl font-extrabold tracking-[-0.05em] text-white">
               Where I study.
             </h2>
@@ -168,6 +182,17 @@ export default function AboutPage() {
                 <p className="mt-4 text-sm leading-7 text-zinc-500">{item.detail}</p>
               </article>
             ))}
+            <article className="panel p-7">
+              <h3 className="text-xl font-bold tracking-tight text-white">Languages</h3>
+              <dl className="mt-4 grid gap-3 text-sm">
+                {languages.map((item) => (
+                  <div key={item.name} className="grid gap-1 sm:grid-cols-[7rem_1fr] sm:gap-3">
+                    <dt className="font-semibold text-lime-300">{item.name}</dt>
+                    <dd className="leading-7 text-zinc-500">{item.level}</dd>
+                  </div>
+                ))}
+              </dl>
+            </article>
           </div>
         </div>
       </section>

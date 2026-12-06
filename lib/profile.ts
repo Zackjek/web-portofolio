@@ -23,12 +23,12 @@ export const profile = {
   location: "Purwokerto, Banyumas — Indonesia",
   timezone: "Asia/Jakarta",
   availability: "Open to internships, freelance projects, and collaboration",
-  photo: "/portrait.jpg",
+  photo: "/portrait-formal.jpg",
   cv: "/cv",
   about: [
     "I'm an Informatics undergraduate at Telkom University Purwokerto who enjoys turning messy, real-world workflows into simple software. My favourite projects start with a concrete problem — a small business drowning in WhatsApp orders, students who need a calm place to check in on their stress, or a networking concept that only clicks once you build it from raw sockets.",
     "Most of my recent work is full-stack web development: Next.js and React on the front end, Supabase/PostgreSQL with row-level security on the back end, and a strong habit of shipping to production on Vercel or Netlify. Coursework keeps my fundamentals sharp — algorithms in Go, data structures in C++, and networking in Python.",
-    "Outside of code I contribute to student organisation work programmes and to lecturer-led community-service and research teams that build educational multimedia for public health.",
+    "Outside of code I lead a work programme in the university-level Student Executive Board (BEM), contribute to lecturer-led community-service and research teams that build educational multimedia for public health, and presented as a speaker at ICITRI 2026, an international IT research conference.",
   ],
 } as const;
 
@@ -40,19 +40,19 @@ export const contact = {
   githubHandle: "Zackjek",
   instagram: "https://www.instagram.com/mzakkyy_",
   instagramHandle: "mzakkyy_",
-  /** Add your LinkedIn profile URL here to show it everywhere on the site. */
-  linkedin: "",
+  /** LinkedIn profile URL. Leave empty ("") to hide it everywhere on the site. */
+  linkedin: "https://www.linkedin.com/in/muhammad-zaky-mubarok-814939312" as string,
 } as const;
 
-export const mailto = (subject = "Hello Zaky") =>
-  `mailto:${contact.email}?subject=${encodeURIComponent(subject)}`;
+export const mailto = (subject = "Hello Zaky", address: string = contact.email) =>
+  `mailto:${address}?subject=${encodeURIComponent(subject)}`;
 
 export type SocialLink = { label: string; href: string; handle: string };
 
 export const socialLinks: SocialLink[] = [
   { label: "GitHub", href: contact.github, handle: `@${contact.githubHandle}` },
   ...(contact.linkedin
-    ? [{ label: "LinkedIn", href: contact.linkedin, handle: "LinkedIn" }]
+    ? [{ label: "LinkedIn", href: contact.linkedin, handle: "in/muhammad-zaky-mubarok" }]
     : []),
   { label: "Instagram", href: contact.instagram, handle: `@${contact.instagramHandle}` },
   { label: "Email", href: mailto(), handle: contact.email },
@@ -88,11 +88,20 @@ export const timeline: TimelineItem[] = [
     href: "https://www.infobanyumas.com/2026/11/vitamove-telkom-university-purwokerto-edukasi-aktivitas-fisik-lansia.html",
   },
   {
-    period: "Sep — Oct 2026",
-    title: "Full-stack developer — Miuu Store",
-    org: "Independent project for a real online store",
+    period: "Sep 2026",
+    title: "Presenter — ICITRI 2026",
+    org: "International Conference on Information Technology Research and Innovation · Universitas Nusa Mandiri",
     description:
-      "Designed and built a single-tenant ordering, loyalty, and admin platform for an online store with Next.js, TypeScript, and Supabase, including row-level security, automated tests, and CI.",
+      "Presented research at an international IT conference sponsored by IEEE Indonesia Section, held on 10–11 September 2026.",
+    kind: "research",
+    href: "/certificates/icitri-2026-presenter.jpg",
+  },
+  {
+    period: "Sep — Oct 2026",
+    title: "Freelance full-stack developer — Miuu Store",
+    org: "Client project · online store",
+    description:
+      "Built a single-tenant ordering, loyalty, and admin platform for the store owner with Next.js, TypeScript, and Supabase, including row-level security, automated tests, and CI.",
     kind: "work",
     href: "https://github.com/Zackjek/web-miuustore",
   },
@@ -108,9 +117,9 @@ export const timeline: TimelineItem[] = [
   {
     period: "2026",
     title: "Work programme lead — Student Executive Board (BEM)",
-    org: "Telkom University Purwokerto",
+    org: "Telkom University Purwokerto · University-level BEM",
     description:
-      "Selected to lead a division work programme: coordinating internal division meetings, planning, and execution alongside coursework.",
+      "Selected to lead a work programme in the university-level student executive board: coordinating division meetings, planning, and execution alongside coursework.",
     kind: "organization",
   },
   {
@@ -130,10 +139,19 @@ export type Achievement = {
   date: string;
   description: string;
   href?: string;
-  type: "Copyright" | "Community" | "Certification";
+  type: "Conference" | "Copyright" | "Community" | "Certification";
 };
 
 export const achievements: Achievement[] = [
+  {
+    title: "Presenter — ICITRI 2026 international conference",
+    issuer: "Universitas Nusa Mandiri · sponsored by IEEE Indonesia Section",
+    date: "Sep 2026",
+    description:
+      "Presented at the 2026 International Conference on Information Technology Research and Innovation (10–11 September 2026). Certificate of appreciation no. 001/7.03/UNM/IX/2026.",
+    href: "/certificates/icitri-2026-presenter.jpg",
+    type: "Conference",
+  },
   {
     title: "BundaCerdas — registered computer-program copyright",
     issuer: "Telkom University · Bandung Techno Park IP catalogue",
@@ -210,6 +228,14 @@ export const skillGroups: SkillGroup[] = [
     items: ["Git & GitHub", "GitHub Actions", "Vercel", "Netlify"],
   },
 ];
+
+export const languages = [
+  { name: "Indonesian", level: "Native" },
+  {
+    name: "English",
+    level: "Professional working proficiency — presented at ICITRI 2026, an international conference",
+  },
+] as const;
 
 export const nowItems = [
   "Deepening full-stack skills with Next.js App Router, Supabase, and PostgreSQL.",

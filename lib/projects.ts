@@ -50,16 +50,16 @@ export const featuredProjects: Project[] = [
     featured: true,
     title: "Miuu Store — Order & Loyalty Studio",
     summary:
-      "A full-stack ordering, loyalty-card, and admin platform for an online store: public price list, order tracking, stamp cards, and a complete back office.",
+      "A freelance client build: a full-stack ordering, loyalty-card, and admin platform for an online store — public price list, order tracking, stamp cards, and a complete back office.",
     year: "2026",
     category: "Web App",
     tone: "coral",
     createdAt: "2026-10-30",
-    role: "Full-stack developer",
+    role: "Freelance full-stack developer (client project)",
     stack: ["Next.js", "TypeScript", "Supabase", "PostgreSQL", "Tailwind CSS", "shadcn/ui", "Zod", "Netlify"],
     repo: repo("web-miuustore"),
     problem:
-      "The store handled its price list, orders, loyalty stamps, and Canva subscription renewals across chats and spreadsheets — slow for the owner and opaque for buyers.",
+      "The client's store handled its price list, orders, loyalty stamps, and Canva subscription renewals across chats and spreadsheets — slow for the owner and opaque for buyers.",
     solution:
       "One domain that serves customers and the owner: a searchable public catalogue, order-status lookup by code, a digital stamp card with rewards and warranty claims, and an authenticated dashboard for everything else.",
     highlights: [

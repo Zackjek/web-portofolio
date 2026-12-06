@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { Metadata } from "next";
 import Link from "next/link";
 import PrintButton from "@/components/PrintButton";
@@ -6,6 +7,7 @@ import {
   achievements,
   contact,
   education,
+  languages,
   profile,
   SITE_URL,
   skillGroups,
@@ -42,6 +44,7 @@ export default function CvPage() {
 
   const contacts = [
     { label: contact.email, href: `mailto:${contact.email}` },
+    { label: contact.campusEmail, href: `mailto:${contact.campusEmail}` },
     { label: strip(SITE_URL), href: SITE_URL },
     { label: strip(contact.github), href: contact.github },
     ...(contact.linkedin ? [{ label: strip(contact.linkedin), href: contact.linkedin }] : []),
@@ -70,11 +73,21 @@ export default function CvPage() {
 
       <article className={`cv-sheet mx-auto max-w-[860px] p-8 sm:p-12 ${ink}`}>
         <header className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-          <div>
+          <div className="flex items-center gap-5">
+            <Image
+              src={profile.photo}
+              alt={`Portrait of ${profile.name}`}
+              width={88}
+              height={110}
+              className="h-[110px] w-[88px] shrink-0 rounded-lg object-cover"
+              priority
+            />
+            <div>
             <h1 className="text-3xl font-extrabold tracking-[-0.04em] sm:text-4xl">{profile.name}</h1>
             <p className="mt-2 text-base font-semibold text-[#b34d12]">
               Full-stack Web Developer · Informatics Student
             </p>
+            </div>
           </div>
           <ul className={`grid gap-1 text-[13px] sm:text-right ${soft}`}>
             {contacts.map((item) => (
@@ -95,7 +108,8 @@ export default function CvPage() {
           Informatics undergraduate at Telkom University Purwokerto who builds full-stack web
           applications with Next.js, TypeScript, and Supabase/PostgreSQL. Experienced in shipping
           production apps with row-level security, automated tests, and CI, and in contributing to
-          lecturer-led research and community-service teams. Seeking an internship in web or
+          lecturer-led research and community-service teams, including presenting at ICITRI 2026, an
+          IEEE-sponsored international conference. Seeking an internship in web or
           software engineering.
         </p>
 
@@ -155,6 +169,12 @@ export default function CvPage() {
                   <dd className={`text-[13px] ${soft}`}>{group.items.join(", ")}</dd>
                 </div>
               ))}
+              <div className="grid gap-1 sm:grid-cols-[170px_1fr]">
+                <dt className="text-[13px] font-bold">Languages</dt>
+                <dd className={`text-[13px] ${soft}`}>
+                  {languages.map((item) => `${item.name} (${item.level})`).join("; ")}
+                </dd>
+              </div>
             </dl>
           </Section>
 

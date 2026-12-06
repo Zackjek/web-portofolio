@@ -44,6 +44,12 @@ export default async function Home() {
   ]);
 
   const featured = projects.filter((project) => project.featured).slice(0, 3);
+  const recognitionTone = {
+    Conference: "tone-coral",
+    Copyright: "tone-sun",
+    Community: "tone-secondary",
+    Certification: "tone-accent",
+  } as const;
   const recognitions = achievements.filter((item) => item.type !== "Certification");
   const credentialCount = Math.max(
     certificates.length,
@@ -123,18 +129,19 @@ export default async function Home() {
                   sizes="(max-width: 1024px) 420px, 38vw"
                   className="object-cover object-top transition duration-700 hover:scale-[1.03]"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0d0d0e] via-transparent to-transparent" />
-                <div className="absolute inset-x-0 bottom-0 p-6">
+                <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_36%,transparent_52%,rgba(18,16,14,0.16)_100%)]" />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0d0d0e] via-[#0d0d0e]/50 to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 p-6 pb-14 sm:pb-12">
                   <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-lime-300">Currently</p>
-                  <p className="mt-2 text-lg font-bold tracking-tight text-white">
+                  <p className="mt-2 text-lg font-bold leading-snug tracking-tight text-white">
                     Building full-stack apps with Next.js &amp; Supabase.
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="glass-card floating-chip absolute -left-3 top-[14%] px-4 py-3 shadow-2xl sm:-left-10">
-              <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-zinc-500">Status</p>
+            <div className="glass-card floating-chip absolute -left-2 top-[14%] px-4 py-3 shadow-2xl sm:-left-10">
+              <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-zinc-400">Status</p>
               <p className="mt-1 flex items-center gap-2 text-xs font-bold text-white">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
                 Open to internships
@@ -206,7 +213,7 @@ export default async function Home() {
                 Beyond the classroom.
               </h2>
               <p className="mt-4 max-w-sm text-sm leading-7 text-zinc-500">
-                Research, community service, and certifications — each linked to a public source.
+                An international conference presentation, research, community service, and certifications — each backed by a certificate or public source.
               </p>
               <Link
                 href="/sertifikat"
@@ -223,7 +230,7 @@ export default async function Home() {
                   href={item.href}
                   target="_blank"
                   rel="noreferrer"
-                  className={`glass-card interactive-card group flex flex-col rounded-[1.6rem] p-6 ${index === 0 ? "tone-sun" : "tone-secondary"}`}
+                  className={`glass-card interactive-card group flex flex-col rounded-[1.6rem] p-6 ${recognitionTone[item.type]} ${index === 0 && recognitions.length % 2 === 1 ? "sm:col-span-2" : ""}`}
                 >
                   <div className="flex items-center justify-between">
                     <span className="chip">
@@ -247,8 +254,8 @@ export default async function Home() {
                 <div className="flex items-center gap-5">
                   <span className="stat-number text-white">{credentialCount}</span>
                   <div>
-                    <p className="font-bold text-white">Professional certificates</p>
-                    <p className="mt-1 text-sm text-zinc-500">Google (Coursera) · Huawei ICT Academy</p>
+                    <p className="font-bold text-white">Verified certificates</p>
+                    <p className="mt-1 text-sm text-zinc-500">IEEE / ICITRI · Google (Coursera) · Huawei ICT Academy</p>
                   </div>
                 </div>
                 <span className="inline-flex items-center gap-2 text-xs font-bold text-zinc-400 transition-colors group-hover:text-lime-300">
@@ -391,6 +398,14 @@ export default async function Home() {
               </h2>
               <p className="mt-5 max-w-xl text-base leading-7 opacity-80">
                 {profile.availability}.
+              </p>
+              <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm font-semibold opacity-80">
+                <a href={mailto("Let's work together")} className="link-underline break-all">
+                  {contact.email}
+                </a>
+                <a href={mailto("Let's work together", contact.campusEmail)} className="link-underline break-all">
+                  {contact.campusEmail}
+                </a>
               </p>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap lg:justify-end">

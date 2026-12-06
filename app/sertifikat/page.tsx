@@ -7,13 +7,14 @@ import { achievements } from "@/lib/profile";
 export const metadata: Metadata = {
   title: "Credentials & Recognition",
   description:
-    "Certificates, a registered software copyright, and community-service recognition earned by Muhammad Zaky Mubarok.",
+    "Certificates, an international conference presentation, a registered software copyright, and community-service recognition earned by Muhammad Zaky Mubarok.",
   alternates: { canonical: "/sertifikat" },
 };
 
 export const revalidate = 300;
 
 const toneByType = {
+  Conference: "tone-coral",
   Copyright: "tone-sun",
   Community: "tone-secondary",
   Certification: "tone-accent",
@@ -37,7 +38,7 @@ export default async function CertificatePage() {
             <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-zinc-600">Verified archive</span>
             <span className="flex items-center gap-2 text-xs font-bold text-lime-300">
               <span className="h-1.5 w-1.5 rounded-full bg-lime-300 pulse-dot" />
-              {certificates.length + recognitions.length} items
+              {certificates.length + recognitions.filter((item) => !item.href?.startsWith("/certificates/")).length} items
             </span>
           </div>
           <p className="mt-5 text-sm leading-7 text-zinc-500">

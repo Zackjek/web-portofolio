@@ -41,9 +41,24 @@ export const getJournals = cache(async (): Promise<JournalItem[]> => {
 
 export const getProjects = cache(async () => mergeProjects(await getPortfolioItems()));
 
-export const getCertificates = cache(async () =>
-  (await getPortfolioItems()).filter(isCertificate),
-);
+const staticCertificates: PortfolioItem[] = [
+  {
+    id: "icitri-2026-presenter",
+    judul: "Presenter — ICITRI 2026 International Conference",
+    deskripsi:
+      "Certificate of Appreciation (No. 001/7.03/UNM/IX/2026) as Presenter at the 2026 International Conference on Information Technology Research and Innovation (ICITRI), held on 10–11 September 2026 by Universitas Nusa Mandiri and sponsored by IEEE Indonesia Section.",
+    teknologi: "SERTIFIKAT, Universitas Nusa Mandiri · IEEE, Konferensi, 2026",
+    link_proyek: "https://icitri.nusamandiri.ac.id/",
+    gambar_url: "/certificates/icitri-2026-presenter.jpg",
+    created_at: "2026-09-11T00:00:00.000Z",
+  },
+];
+
+export const getCertificates = cache(async () => {
+  const dynamic = (await getPortfolioItems()).filter(isCertificate);
+  const hasIcitri = dynamic.some((item) => /icitri/i.test(`${item.judul} ${item.deskripsi ?? ""}`));
+  return hasIcitri ? dynamic : [...staticCertificates, ...dynamic];
+});
 
 export const getPortfolioItem = cache(async (id: string) => {
   if (!/^\d+$/.test(id) && !/^[0-9a-f-]{36}$/i.test(id)) return null;

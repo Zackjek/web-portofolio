@@ -31,6 +31,12 @@ export default function Footer() {
           >
             {contact.email}
           </a>
+          <a
+            href={mailto("Hello Zaky", contact.campusEmail)}
+            className="mt-2 block break-all text-sm text-zinc-500 transition-colors hover:text-white"
+          >
+            {contact.campusEmail}
+          </a>
         </div>
 
         <nav aria-label="Footer navigation">

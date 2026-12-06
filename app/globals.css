@@ -305,12 +305,14 @@ textarea,
 
 .portrait-media {
   border-radius: 2.8rem 2.8rem 7rem 2.8rem;
+  box-shadow: inset 0 0 0 1px rgba(17, 17, 19, 0.08);
 }
 
 .floating-chip {
   border-radius: 999px 999px 999px 0.55rem;
   background:
-    linear-gradient(110deg, rgba(var(--secondary-rgb), 0.13), var(--surface-raised));
+    linear-gradient(110deg, rgba(var(--secondary-rgb), 0.13), var(--surface-raised)),
+    var(--surface-raised);
 }
 
 .floating-stats {
